@@ -1,5 +1,5 @@
 // src/components/Donors.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Row, Col, Container, Form } from 'react-bootstrap';
 
 import paneerImg from '../assets/paneer1.jpg';
@@ -146,6 +146,7 @@ function Donors() {
   ];
 
   const [dishes, setDishes] = useState(defaultDishes);
+  const objectUrls = useRef(new Set());
   const [showForm, setShowForm] = useState(false);
   const [newDish, setNewDish] = useState({
     place: '',
@@ -159,12 +160,9 @@ function Donors() {
 
   // Cleanup object URLs when component unmounts
   useEffect(() => {
+    const urls = objectUrls.current;
     return () => {
-      dishes.forEach((dish) => {
-        if (dish.image && dish.imageUrl) {
-          URL.revokeObjectURL(dish.imageUrl);
-        }
-      });
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
 
@@ -195,6 +193,7 @@ function Donors() {
 
     // Create object URL for the image
     const imageUrl = URL.createObjectURL(image);
+    objectUrls.current.add(imageUrl);
 
     const newEntry = {
       id: Date.now(),
@@ -232,6 +231,7 @@ function Donors() {
       const dishToRemove = prev.find((d) => d.id === id);
       if (dishToRemove && dishToRemove.image && dishToRemove.imageUrl) {
         URL.revokeObjectURL(dishToRemove.imageUrl);
+        objectUrls.current.delete(dishToRemove.imageUrl);
       }
       return prev.filter((dish) => dish.id !== id);
     });
